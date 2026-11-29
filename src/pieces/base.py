@@ -33,5 +33,6 @@ class Piece(ABC):
         ...
 
     @abstractmethod
-    def can_eat(self, piece: "Piece | None") -> bool:
+    def can_eat(self, piece: "Piece | None",
+                pos: Coord | None = None) -> bool:
         ...

@@ -90,41 +90,51 @@ class Board:
             BLACK_START_POS[PieceType.KING][-1]
             )
 
-    def move(self, piece_coord: Coord, dest: Coord,
-             simulate: bool = False) -> bool:
+    def move(self, piece_coord: Coord, dest: Coord) -> tuple[Piece | None,
+                                                             Piece | None]:
         px, py = piece_coord
         dx, dy = dest
         piece = self.board[py][px]
-        print(piece)
         dest_content = self.board[dy][dx]
+        print(piece)
         if piece:
             self.board[py][px] = None
             self.board[dy][dx] = piece
+            if isinstance(piece, Pawn):
+                piece.en_passant_check(dest, self.board)
+                print(piece.en_passant)
+                print(piece.en_passant_move)
+                if piece.en_passant_move:
+                    epx, epy = piece.en_passant_move
+                    self.board[epy][epx] = None
+                    piece.en_passant_move = None
             piece.pos = dest
             if piece.color == Color.WHITE:
-                move = self.white_king.verify_check(
-                    self.board, simulate=simulate
-                    )
-                if not simulate:
-                    self.black_king.verify_check(self.board)
-                if simulate:
-                    self.board[py][px] = piece
-                    self.board[dy][dx] = dest_content
-                    piece.pos = piece_coord
-                    return move
-            elif piece.color == Color.BLACK:
-                move = self.black_king.verify_check(
-                    self.board, simulate=simulate
-                    )
-                if not simulate:
-                    self.white_king.verify_check(self.board)
-                if simulate:
-                    self.board[py][px] = piece
-                    self.board[dy][dx] = dest_content
-                    piece.pos = piece_coord
-                    return move
-            return True
-        return False
+                self.black_king.verify_check(self.board)
+                print(">>", self.black_king.in_check)
+            else:
+                self.white_king.verify_check(self.board)
+                print(">>", self.white_king.in_check)
+        return (piece, dest_content)
+
+    def __can_move(self, piece_coord: Coord, dest: Coord) -> bool:
+        px, py = piece_coord
+        dx, dy = dest
+        piece = self.board[py][px]
+        dest_content = self.board[dy][dx]
+        can_move = False
+        if piece:
+            self.board[py][px] = None
+            self.board[dy][dx] = piece
+            if piece.color == Color.WHITE:
+                can_move = self.white_king.verify_check(
+                    self.board, dest=dest, simulate=True)
+            else:
+                can_move = self.black_king.verify_check(
+                    self.board, dest=dest, simulate=True)
+            self.board[py][px] = piece
+            self.board[dy][dx] = dest_content
+        return can_move
 
     def possible_moves(self, coord: Coord) -> list[Coord]:
         x, y = coord
@@ -137,6 +147,6 @@ class Board:
         print(possible_moves)
         moves = []
         for movement in possible_moves:
-            if self.move(coord, movement, simulate=True):
+            if self.__can_move(coord, movement):
                 moves.append(movement)
         return moves

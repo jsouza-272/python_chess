@@ -22,12 +22,15 @@ class Knight(Piece):
                 moves.append((nx, ny))
         return moves
 
-    def can_eat(self, piece: Piece | None) -> bool:
+    def can_eat(self, piece: Piece | None,
+                pos: Coord | None = None) -> bool:
         if piece is None:
             return True
         if piece.color == self.color:
             return False
         px, py = piece.pos
+        if pos:
+            px, py = pos
         cx, cy = self.pos
         diff_x = px - cx
         diff_y = py - cy

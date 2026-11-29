@@ -1,5 +1,3 @@
-from mypy.typeops import F
-
 from .board import Board
 from .consts import COORDS_TABLE
 import os
@@ -14,6 +12,8 @@ movement = False
 while user_input != "q":
     os.system("clear")
     print(board)
+    print("white king:", board.white_king.in_check)
+    print("black king:", board.black_king.in_check)
     if invalid_flag:
         invalid_flag = False
         print("invalid")
@@ -39,7 +39,6 @@ while user_input != "q":
     print(board[p_coord])
     possible_movements = board.possible_moves(p_coord)
     print(possible_movements)
-    print(board.white_king.in_check)
     if movement:
         user_input = input("to: ")
         for i, c in enumerate(user_input):
@@ -49,6 +48,9 @@ while user_input != "q":
                 x = COORDS_TABLE[c]
             else:
                 y = COORDS_TABLE[c]
-        if (x, y) not in possible_movements:
-            invalid_flag = True
-        board.move(p_coord, (x, y))
+        print(board.move(p_coord, (x, y)))
+        #if (x, y) in possible_movements:
+        #    print(board.move(p_coord, (x, y)))
+        #else:
+        #    print("invalid")
+        input("press enter")

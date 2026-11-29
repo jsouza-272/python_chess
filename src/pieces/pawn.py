@@ -1,9 +1,14 @@
 from .base import Piece
-from src.enums import Color
+from .bishop import Bishop
+from .knight import Knight
+from .queen import Queen
+from .rook import Rook
+from src.enums import Color, PieceType
 from src.aliases import Coord
 from src.consts import (
     WHITE_PAWN_DIRECTION, BLACK_PAWN_DIRECTION,
-    WHITE_PAWN_TAKE_DIRECTIONS, BLACK_PAWN_TAKE_DIRECTIONS
+    WHITE_PAWN_TAKE_DIRECTIONS, BLACK_PAWN_TAKE_DIRECTIONS,
+    BOARD_SIZE
     )
 
 
@@ -11,11 +16,31 @@ class Pawn(Piece):
     def __init__(self, color: Color, start_pos: Coord) -> None:
         super().__init__(color, start_pos)
         self.first_move = True
+        self.en_passant = False
+        self.en_passant_move = None
 
     def __repr__(self) -> str:
         if self.color == Color.WHITE:
             return "♟"
         return "♙"
+
+    @Piece.pos.setter
+    def pos(self, new: Coord) -> None:
+        Piece.pos.__set__(self, new)
+        self.first_move = False
+
+    def promote(self, piece_type: PieceType) -> Rook | Queen | Bishop | Knight:
+        match piece_type:
+            case PieceType.BISHOP:
+                return Bishop(self.color, self.pos)
+            case PieceType.ROOK:
+                return Rook(self.color, self.pos)
+            case PieceType.QUEEN:
+                return Queen(self.color, self.pos)
+            case PieceType.KNIGHT:
+                return Knight(self.color, self.pos)
+            case _:
+                raise ValueError("Invalid Piece")
 
     def possible_moves(self, board: list[list[Piece | None]]) -> list[Coord]:
         moves = []
@@ -27,29 +52,58 @@ class Pawn(Piece):
         cx, cy = self.pos
         for x, y in take_directions:
             nx, ny = cx + x, cy + y
-            if self.can_move((nx, ny), board) and board[ny][nx]:
+            dest_content = board[ny][nx]
+            if self.can_move((nx, ny), board) and dest_content:
                 moves.append((nx, ny))
+            dest_content = board[cy][nx]
+            if (0 <= nx < BOARD_SIZE and isinstance(dest_content, Pawn)
+                    and dest_content.en_passant):
+                print("en passant")
+                moves.append((nx, ny))
+                self.en_passant_move = (nx, cy)
         dx, dy = directions[0]
         nx, ny = cx + dx, cy + dy
+        print(">>", self.pos)
+        print(">>", nx, ny)
+        print(">>", self.can_move((nx, ny), board))
         if self.can_move((nx, ny), board):
             moves.append((nx, ny))
         if self.first_move:
-            self.first_move = False
             nx, ny = nx + dx, ny + dy
             if self.can_move((nx, ny), board):
                 moves.append((nx, ny))
         return moves
 
-    def can_eat(self, piece: Piece | None) -> bool:
+    def en_passant_check(self, dest: Coord,
+                         board: list[list[Piece | None]]) -> None:
+        if not self.first_move:
+            return
+        dx, dy = dest
+        cx, cy = self.pos
+        if abs(dy - cy) != 2:
+            return
+        if 0 <= dx - 1 < BOARD_SIZE:
+            neighbor = board[dy][dx - 1]
+            if isinstance(neighbor, Pawn):
+                self.en_passant = True
+        if 0 <= dx + 1 < BOARD_SIZE:
+            neighbor = board[dy][dx + 1]
+            if isinstance(neighbor, Pawn):
+                self.en_passant = True
+
+    def can_eat(self, piece: Piece | None,
+                pos: Coord | None = None) -> bool:
         if piece is None:
             return True
-        if piece.color == self.color:
+        elif piece.color == self.color:
             return False
-        take_directions = -1
+        take_direction = -1
         if self.color == Color.BLACK:
-            take_directions = 1
+            take_direction = 1
         px, py = piece.pos
+        if pos:
+            px, py = pos
         cx, cy = self.pos
         diff_x = px - cx
         diff_y = py - cy
-        return abs(diff_x) == 1 and diff_y == take_directions
+        return abs(diff_x) == 1 and diff_y == take_direction

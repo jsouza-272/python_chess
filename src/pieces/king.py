@@ -11,11 +11,17 @@ class King(Piece):
     def __init__(self, color: Color, start_pos: Coord) -> None:
         super().__init__(color, start_pos)
         self.in_check = False
+        self.first_move = True
 
     def __repr__(self) -> str:
         if self.color == Color.WHITE:
             return "♚"
         return "♔"
+
+    @Piece.pos.setter
+    def pos(self, new: Coord) -> None:
+        Piece.pos.__set__(self, new)
+        self.first_move = False
 
     def verify_check(self, board: list[list[Piece | None]],
                      dest: Coord | None = None,
@@ -30,7 +36,7 @@ class King(Piece):
             square_content = board[ny][nx]
             if square_content is None:
                 continue
-            elif square_content.can_eat(self):
+            elif square_content.can_eat(self, (dx, dy)):
                 if not simulate:
                     self.in_check = True
                 return False
@@ -40,7 +46,7 @@ class King(Piece):
                 square_content = board[ny][nx]
                 if square_content is None:
                     nx, ny = nx + x, ny + y
-                elif square_content.can_eat(self):
+                elif square_content.can_eat(self, (dx, dy)):
                     if not simulate:
                         self.in_check = True
                     return False
@@ -67,12 +73,15 @@ class King(Piece):
                 moves.append((nx, ny))
         return moves
 
-    def can_eat(self, piece: Piece | None) -> bool:
+    def can_eat(self, piece: Piece | None,
+                pos: Coord | None = None) -> bool:
         if piece is None:
             return True
         if piece.color == self.color:
             return False
         px, py = piece.pos
+        if pos:
+            px, py = pos
         cx, cy = self.pos
         diff_x = px - cx
         diff_y = py - cy
