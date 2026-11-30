@@ -79,8 +79,13 @@ class Board:
             return None
         return self.board[y][x]
 
+    def __contains__(self, item) -> bool:
+        for line in self.board:
+            if item in line:
+                return True
+        return False
+
     def reset_board(self) -> None:
-        self.board = self.__build_board()
         self.white_king = King(
             Color.WHITE,
             WHITE_START_POS[PieceType.KING][-1]
@@ -89,13 +94,16 @@ class Board:
             Color.BLACK,
             BLACK_START_POS[PieceType.KING][-1]
             )
+        self.board = self.__build_board()
 
     def move(self, piece_coord: Coord, dest: Coord) -> tuple[Piece | None,
+                                                             Piece | None,
                                                              Piece | None]:
         px, py = piece_coord
         dx, dy = dest
         piece = self.board[py][px]
         dest_content = self.board[dy][dx]
+        en_passant_content = None
         print(piece)
         if piece:
             self.board[py][px] = None
@@ -106,16 +114,17 @@ class Board:
                 print(piece.en_passant_move)
                 if piece.en_passant_move:
                     epx, epy = piece.en_passant_move
+                    en_passant_content = self.board[epy][epx]
                     self.board[epy][epx] = None
                     piece.en_passant_move = None
             piece.pos = dest
             if piece.color == Color.WHITE:
                 self.black_king.verify_check(self.board)
-                print(">>", self.black_king.in_check)
+                print("check >>", self.black_king, self.black_king.in_check)
             else:
                 self.white_king.verify_check(self.board)
-                print(">>", self.white_king.in_check)
-        return (piece, dest_content)
+                print("check >>", self.white_king, self.white_king.in_check)
+        return (piece, dest_content, en_passant_content)
 
     def __can_move(self, piece_coord: Coord, dest: Coord) -> bool:
         px, py = piece_coord
@@ -128,10 +137,10 @@ class Board:
             self.board[dy][dx] = piece
             if piece.color == Color.WHITE:
                 can_move = self.white_king.verify_check(
-                    self.board, dest=dest, simulate=True)
+                    self.board, simulate=True)
             else:
                 can_move = self.black_king.verify_check(
-                    self.board, dest=dest, simulate=True)
+                    self.board, simulate=True)
             self.board[py][px] = piece
             self.board[dy][dx] = dest_content
         return can_move

@@ -52,12 +52,13 @@ class Pawn(Piece):
         cx, cy = self.pos
         for x, y in take_directions:
             nx, ny = cx + x, cy + y
+            if not (0 <= nx < BOARD_SIZE and 0 <= ny < BOARD_SIZE):
+                continue
             dest_content = board[ny][nx]
             if self.can_move((nx, ny), board) and dest_content:
                 moves.append((nx, ny))
             dest_content = board[cy][nx]
-            if (0 <= nx < BOARD_SIZE and isinstance(dest_content, Pawn)
-                    and dest_content.en_passant):
+            if isinstance(dest_content, Pawn) and dest_content.en_passant:
                 print("en passant")
                 moves.append((nx, ny))
                 self.en_passant_move = (nx, cy)
