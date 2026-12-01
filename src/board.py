@@ -145,6 +145,7 @@ class Board:
                         self.board[ry][rx] = None
                         self.board[ry][dx + 1] = rook
                         rook.pos = (dx + 1, ry)
+            self.roque_moves = []
             piece.pos = dest
             if piece.color == Color.WHITE:
                 self.black_king.verify_check(self.board)
