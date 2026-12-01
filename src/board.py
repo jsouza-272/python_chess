@@ -1,5 +1,5 @@
 from .aliases import Coord
-from .errors.InternalErrors import InvalidPiece
+from .errors.InternalErrors import InvalidPiece, InvalidPosError
 from .enums import Color, PieceType
 from .pieces import (
     Piece, King, Queen, Bishop,
@@ -79,6 +79,12 @@ class Board:
             return None
         return self.board[y][x]
 
+    def __setitem__(self, key: Coord, value: Piece | None):
+        x, y = key
+        if not (0 <= x < BOARD_SIZE and 0 <= y < BOARD_SIZE):
+            raise InvalidPosError()
+        self.board[y][x] = value
+
     def __contains__(self, item) -> bool:
         for line in self.board:
             if item in line:
@@ -112,7 +118,8 @@ class Board:
                 piece.en_passant_check(dest, self.board)
                 print(piece.en_passant)
                 print(piece.en_passant_move)
-                if piece.en_passant_move:
+                if (piece.en_passant_move
+                        and dx - piece.en_passant_move[0] == 0):
                     epx, epy = piece.en_passant_move
                     en_passant_content = self.board[epy][epx]
                     self.board[epy][epx] = None
@@ -159,3 +166,10 @@ class Board:
             if self.__can_move(coord, movement):
                 moves.append(movement)
         return moves
+
+    def can_promote(self, piece: Piece) -> bool:
+        if not isinstance(piece, Pawn):
+            return False
+        elif piece.color == Color.WHITE:
+            return piece.pos[1] == 0
+        return piece.pos[1] == BOARD_SIZE - 1

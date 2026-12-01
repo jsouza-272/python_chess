@@ -3,8 +3,9 @@ from .bishop import Bishop
 from .knight import Knight
 from .queen import Queen
 from .rook import Rook
-from src.enums import Color, PieceType
 from src.aliases import Coord
+from src.enums import Color, PieceType
+from src.errors.InternalErrors import InvalidPiece
 from src.consts import (
     WHITE_PAWN_DIRECTION, BLACK_PAWN_DIRECTION,
     WHITE_PAWN_TAKE_DIRECTIONS, BLACK_PAWN_TAKE_DIRECTIONS,
@@ -40,7 +41,7 @@ class Pawn(Piece):
             case PieceType.KNIGHT:
                 return Knight(self.color, self.pos)
             case _:
-                raise ValueError("Invalid Piece")
+                raise InvalidPiece()
 
     def possible_moves(self, board: list[list[Piece | None]]) -> list[Coord]:
         moves = []

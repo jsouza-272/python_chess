@@ -1,7 +1,9 @@
 from .aliases import Coord
 from .game_manager import GameManager
 from .errors.GameErrors import GameError
+from .errors.InternalErrors import InternalError
 from .consts import COORDS_TABLE
+from .enums import PieceType
 from time import sleep
 from subprocess import run
 
@@ -23,12 +25,28 @@ def handle_coord_input() -> Coord:
             return (x, y)
 
 
+def promote(game: GameManager):
+    types_list = [PieceType.QUEEN, PieceType.ROOK,
+                  PieceType.BISHOP, PieceType.KNIGHT,
+                  PieceType.PAWN, PieceType.KING]
+    while True:
+        try:
+            for i, _ in enumerate(types_list, start=1):
+                print(i, _)
+            selected = int(input("select a piece: "))
+            if selected > 6 or selected < 1:
+                raise ValueError()
+            game.promote(types_list[selected-1])
+            return
+        except ValueError:
+            print("pls select a number 1-6: ")
+        except InternalError:
+            print("internal")
+
+
 try:
 
     game = GameManager()
-    print(game.board[(7, 1)].pos)
-    sleep(3)
-
     while True:
         run("clear")
         print(game.board)
@@ -38,6 +56,8 @@ try:
             print(game.get_valid_moves(selected_piece))
             second_coord = handle_coord_input()
             game.play(selected_piece, second_coord)
+            if game.can_promote:
+                promote(game)
         except GameError:
             print("Invalid")
             sleep(2)

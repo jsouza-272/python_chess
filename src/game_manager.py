@@ -1,5 +1,5 @@
-from .enums import Color
-from .pieces import Piece
+from .enums import Color, PieceType
+from .pieces import Piece, Pawn
 from .aliases import Coord, Moves
 from .board import Board
 from .errors.GameErrors import (
@@ -17,6 +17,8 @@ class GameManager:
             Color.WHITE: [],
             Color.BLACK: []
             }
+        self.__last_selected_piece: Piece | None = None
+        self.can_promote = False
 
     def reset_game(self) -> None:
         self.board.reset_board()
@@ -54,5 +56,17 @@ class GameManager:
             self.dead_pieces[dest_content.color].append(dest_content)
         if en_passant:
             self.dead_pieces[en_passant.color].append(en_passant)
+        self.__last_selected_piece = moved_piece
+        self.can_promote = self.board.can_promote(moved_piece)
         self.white_turn = not self.white_turn
         self.black_turn = not self.black_turn
+
+    def promote(self, piece_type: PieceType) -> bool:
+        assert isinstance(self.__last_selected_piece, Pawn)
+        try:
+            promoted_pawn = self.__last_selected_piece.promote(piece_type)
+            self.board[self.__last_selected_piece.pos] = promoted_pawn
+            self.__last_selected_piece = None
+        except ValueError:
+            return False
+        return True
