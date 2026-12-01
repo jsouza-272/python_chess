@@ -21,6 +21,7 @@ class Board:
             BLACK_START_POS[PieceType.KING][-1]
             )
         self.board = self.__build_board()
+        self.roque_moves = []
 
     def __str__(self) -> str:
         board_rep = "  A B C D E F G H\n"
@@ -124,6 +125,26 @@ class Board:
                     en_passant_content = self.board[epy][epx]
                     self.board[epy][epx] = None
                     piece.en_passant_move = None
+            elif isinstance(piece, King):
+                if dest in self.roque_moves:
+                    if dx - px > 0:
+                        rook = self.board[py][-1]
+                        if not (rook and isinstance(rook, Rook)
+                                and rook.first_move):
+                            raise InvalidPiece()
+                        rx, ry = rook.pos
+                        self.board[ry][rx] = None
+                        self.board[ry][dx - 1] = rook
+                        rook.pos = (dx - 1, ry)
+                    elif dx - px < 0:
+                        rook = self.board[py][0]
+                        if not (rook and isinstance(rook, Rook)
+                                and rook.first_move):
+                            raise InvalidPiece()
+                        rx, ry = rook.pos
+                        self.board[ry][rx] = None
+                        self.board[ry][dx + 1] = rook
+                        rook.pos = (dx + 1, ry)
             piece.pos = dest
             if piece.color == Color.WHITE:
                 self.black_king.verify_check(self.board)
@@ -159,12 +180,29 @@ class Board:
         content = self.board[y][x]
         if content is None:
             return []
-        possible_moves = content.possible_moves(self.board)
-        print(possible_moves)
         moves = []
+        roque_moves = []
+        possible_moves = content.possible_moves(self.board)
+        if isinstance(content, King):
+            roque_moves = content.roque_moves(self.board)
+            for rx, ry in roque_moves:
+                rook = None
+                if rx - x > 0:
+                    rook = self.board[y][-1]
+                    if (rook and isinstance(rook, Rook) and rook.first_move
+                            and rook.can_move((rx - 1, ry), self.board)):
+                        possible_moves.append((rx, ry))
+                elif rx - x < 0:
+                    rook = self.board[y][0]
+                    if (rook and isinstance(rook, Rook) and rook.first_move
+                            and rook.can_move((rx + 1, ry), self.board)):
+                        possible_moves.append((rx, ry))
+        print(possible_moves)
         for movement in possible_moves:
             if self.__can_move(coord, movement):
                 moves.append(movement)
+                if movement in roque_moves:
+                    self.roque_moves.append(movement)
         return moves
 
     def can_promote(self, piece: Piece) -> bool:

@@ -1,6 +1,6 @@
 from .base import Piece
 from src.enums import Color
-from src.aliases import Coord
+from src.aliases import Coord, Moves
 from src.consts import (
     KING_DIRECTION, QUEEN_DIRECTION, KNIGHT_DIRECTION,
     BOARD_SIZE
@@ -62,7 +62,8 @@ class King(Piece):
         dest_content = board[dy][dx]
         if dest_content and dest_content.color == self.color:
             return False
-        return self.verify_check(board, (dx, dy), simulate=True)
+        return (self.verify_check(board, (dx, dy), simulate=True)
+                and self.can_eat(dest_content))
 
     def possible_moves(self, board: list[list[Piece | None]]) -> list[Coord]:
         moves = []
@@ -85,4 +86,21 @@ class King(Piece):
         cx, cy = self.pos
         diff_x = px - cx
         diff_y = py - cy
-        return max(abs(diff_x), abs(diff_y)) == 1
+        if max(abs(diff_x), abs(diff_y)) == 1:
+            return True
+        elif self.first_move and abs(diff_x) == 2:
+            return True
+        return False
+
+    def roque_moves(self, board: list[list[Piece | None]]) -> Moves:
+        if not self.first_move:
+            return []
+        moves = []
+        x, y = self.pos
+        if (self.can_move((x + 1, y), board)
+                and self.can_move((x + 2, y), board)):
+            moves.append((x + 2, y))
+        if (self.can_move((x - 1, y), board)
+                and self.can_move((x - 2, y), board)):
+            moves.append((x - 2, y))
+        return moves
