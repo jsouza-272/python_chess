@@ -27,8 +27,9 @@ class Pawn(Piece):
 
     @Piece.pos.setter
     def pos(self, new: Coord) -> None:
+        if new != self.pos:
+            self.first_move = False
         Piece.pos.__set__(self, new)
-        self.first_move = False
 
     def promote(self, piece_type: PieceType) -> Rook | Queen | Bishop | Knight:
         match piece_type:
@@ -60,14 +61,10 @@ class Pawn(Piece):
                 moves.append((nx, ny))
             dest_content = board[cy][nx]
             if isinstance(dest_content, Pawn) and dest_content.en_passant:
-                print("en passant")
                 moves.append((nx, ny))
                 self.en_passant_move = (nx, cy)
         dx, dy = directions[0]
         nx, ny = cx + dx, cy + dy
-        print(">>", self.pos)
-        print(">>", nx, ny)
-        print(">>", self.can_move((nx, ny), board))
         if self.can_move((nx, ny), board):
             moves.append((nx, ny))
         if self.first_move:
@@ -79,11 +76,13 @@ class Pawn(Piece):
     def en_passant_check(self, dest: Coord,
                          board: list[list[Piece | None]]) -> None:
         if not self.first_move:
-            return
+            self.en_passant = False
+            return False
         dx, dy = dest
         cx, cy = self.pos
         if abs(dy - cy) != 2:
-            return
+            self.en_passant = False
+            return False
         if 0 <= dx - 1 < BOARD_SIZE:
             neighbor = board[dy][dx - 1]
             if isinstance(neighbor, Pawn):
@@ -92,6 +91,7 @@ class Pawn(Piece):
             neighbor = board[dy][dx + 1]
             if isinstance(neighbor, Pawn):
                 self.en_passant = True
+        return True
 
     def can_eat(self, piece: Piece | None,
                 pos: Coord | None = None) -> bool:

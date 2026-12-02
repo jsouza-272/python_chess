@@ -19,6 +19,7 @@ class GameManager:
             }
         self.__last_selected_piece: Piece | None = None
         self.can_promote = False
+        self.debug = False
 
     def reset_game(self) -> None:
         self.board.reset_board()
@@ -40,7 +41,7 @@ class GameManager:
         return self.valid_moves
 
     def play(self, piece: Piece, dest: Coord) -> None:
-        if dest not in self.valid_moves:
+        if dest not in self.valid_moves and not self.debug:
             raise InvalidMovementError()
         elif not self.white_turn and piece.color == Color.WHITE:
             raise InvalidMovementError()

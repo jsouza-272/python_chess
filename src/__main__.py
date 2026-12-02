@@ -47,6 +47,7 @@ def promote(game: GameManager):
 try:
 
     game = GameManager()
+    game.debug = True
     while True:
         run("clear")
         print(game.board)

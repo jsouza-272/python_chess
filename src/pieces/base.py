@@ -19,7 +19,8 @@ class Piece(ABC):
         x, y = new
         if not (0 <= x < BOARD_SIZE and 0 <= y < BOARD_SIZE):
             raise ValueError("Invalid coord")
-        self.__pos = new
+        if new != self.__pos:
+            self.__pos = new
 
     def can_move(self, dest: Coord, board: list[list["Piece | None"]]) -> bool:
         dx, dy = dest

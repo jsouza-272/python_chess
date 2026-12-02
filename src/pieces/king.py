@@ -20,8 +20,9 @@ class King(Piece):
 
     @Piece.pos.setter
     def pos(self, new: Coord) -> None:
+        if new != self.pos:
+            self.first_move = False
         Piece.pos.__set__(self, new)
-        self.first_move = False
 
     def verify_check(self, board: list[list[Piece | None]],
                      dest: Coord | None = None,

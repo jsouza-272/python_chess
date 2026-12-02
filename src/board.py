@@ -22,6 +22,7 @@ class Board:
             )
         self.board = self.__build_board()
         self.roque_moves = []
+        self.en_passant_piece: Pawn | None = None
 
     def __str__(self) -> str:
         board_rep = "  A B C D E F G H\n"
@@ -111,19 +112,18 @@ class Board:
         piece = self.board[py][px]
         dest_content = self.board[dy][dx]
         en_passant_content = None
-        print(piece)
         if piece:
             self.board[py][px] = None
             self.board[dy][dx] = piece
             if isinstance(piece, Pawn):
-                piece.en_passant_check(dest, self.board)
-                print(piece.en_passant)
-                print(piece.en_passant_move)
-                if (piece.en_passant_move
-                        and dx - piece.en_passant_move[0] == 0):
-                    epx, epy = piece.en_passant_move
-                    en_passant_content = self.board[epy][epx]
-                    self.board[epy][epx] = None
+                if piece.en_passant_check(dest, self.board):
+                    self.en_passant_piece = piece
+                is_same = self.en_passant_piece is piece
+                if not is_same and self.en_passant_piece:
+                    if piece.en_passant_move:
+                        epx, epy = piece.en_passant_move
+                        if dx - epx == 0:
+                            self.board[epy][epx] = None
                 piece.en_passant_move = None
             elif isinstance(piece, King):
                 if dest in self.roque_moves:
@@ -145,14 +145,27 @@ class Board:
                         self.board[ry][rx] = None
                         self.board[ry][dx + 1] = rook
                         rook.pos = (dx + 1, ry)
+            if (self.en_passant_piece
+                    and self.en_passant_piece is not piece):
+                x, y = self.en_passant_piece.pos
+                if 0 <= x - 1 < BOARD_SIZE:
+                    content = self.board[y][x - 1]
+                    if content and isinstance(content, Pawn):
+                        if content.en_passant_move:
+                            content.en_passant_move = None
+                if 0 <= x + 1 < BOARD_SIZE:
+                    content = self.board[y][x + 1]
+                    if content and isinstance(content, Pawn):
+                        if content.en_passant_move:
+                            content.en_passant_move = None
+                self.en_passant_piece.en_passant = False
+            self.en_passant_piece = None
             self.roque_moves = []
             piece.pos = dest
             if piece.color == Color.WHITE:
                 self.black_king.verify_check(self.board)
-                print("check >>", self.black_king, self.black_king.in_check)
             else:
                 self.white_king.verify_check(self.board)
-                print("check >>", self.white_king, self.white_king.in_check)
         return (piece, dest_content, en_passant_content)
 
     def __can_move(self, piece_coord: Coord, dest: Coord) -> bool:
@@ -198,7 +211,6 @@ class Board:
                     if (rook and isinstance(rook, Rook) and rook.first_move
                             and rook.can_move((rx + 1, ry), self.board)):
                         possible_moves.append((rx, ry))
-        print(possible_moves)
         for movement in possible_moves:
             if self.__can_move(coord, movement):
                 moves.append(movement)
