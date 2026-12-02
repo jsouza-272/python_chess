@@ -124,7 +124,7 @@ class Board:
                     epx, epy = piece.en_passant_move
                     en_passant_content = self.board[epy][epx]
                     self.board[epy][epx] = None
-                    piece.en_passant_move = None
+                piece.en_passant_move = None
             elif isinstance(piece, King):
                 if dest in self.roque_moves:
                     if dx - px > 0:
