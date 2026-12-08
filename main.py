@@ -1,6 +1,4 @@
-def main():
-    print("Hello from python-chess!")
+import pygame
 
-
-if __name__ == "__main__":
-    main()
+pygame.init()
+print(pygame.display.get_desktop_sizes())

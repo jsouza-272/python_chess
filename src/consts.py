@@ -1,3 +1,5 @@
+from unittest.mock import DEFAULT
+
 from .enums import PieceType
 
 
@@ -47,3 +49,6 @@ BLACK_START_POS = {
     k: [(x, BOARD_SIZE - 1 - y) for x, y in v]
     for k, v in WHITE_START_POS.items()
 }
+
+DEFAULT_DISPLAY_DESKTOP_SIZE = (1920, 1080)
+DEFAULT_DISPLAY_SIZE = (800, 800)
