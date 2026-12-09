@@ -1,12 +1,12 @@
 from .base import Piece
-from src.enums import Color
+from src.enums import Color, PieceType
 from src.aliases import Coord
 from src.consts import KNIGHT_DIRECTION
 
 
 class Knight(Piece):
     def __init__(self, color: Color, start_pos: Coord) -> None:
-        super().__init__(color, start_pos)
+        super().__init__(color, start_pos, PieceType.KNIGHT)
 
     def __repr__(self) -> str:
         if self.color == Color.WHITE:

@@ -1,14 +1,16 @@
 from abc import ABC, abstractmethod
-from src.enums import Color
+from src.enums import Color, PieceType
 from src.aliases import Coord
 from src.consts import BOARD_SIZE
 
 
 class Piece(ABC):
-    def __init__(self, color: Color, start_pos: Coord) -> None:
+    def __init__(self, color: Color, start_pos: Coord,
+                 piece_type: PieceType) -> None:
         super().__init__()
         self.__pos = start_pos
         self.color = color
+        self.type = piece_type
 
     @property
     def pos(self) -> Coord:

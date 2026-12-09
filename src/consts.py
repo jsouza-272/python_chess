@@ -1,5 +1,4 @@
-from unittest.mock import DEFAULT
-
+from pathlib import Path
 from .enums import PieceType
 
 
@@ -50,5 +49,26 @@ BLACK_START_POS = {
     for k, v in WHITE_START_POS.items()
 }
 
-DEFAULT_DISPLAY_DESKTOP_SIZE = (1920, 1080)
-DEFAULT_DISPLAY_SIZE = (800, 800)
+# sizes in pixels
+TILE_SIZE = 50
+OFFSET = 100
+DESKTOP_SIZE_4K = (3840, 2.160)
+DEFAULT_DISPLAY_SIZE = (TILE_SIZE * BOARD_SIZE + OFFSET * 2,
+                        TILE_SIZE * BOARD_SIZE + OFFSET * 2)
+
+# Paths
+ASSETS_DIR = Path("assets")
+BISHOP_DIR = Path("bishop")
+KING_DIR = Path("king")
+KNIGHT_DIR = Path("knight")
+PAWN_DIR = Path("pawn")
+QUEEN_DIR = Path("queen")
+ROOK_DIR = Path("rook")
+TABLE_PATH = Path("table.svg")
+DIAMOND_PATH = Path("diamond.svg")
+WHITE_PATH = Path("WHITE.svg")
+BLACK_PATH = Path("BLACK.svg")
+PIECES_DIRS = {
+    "bishop", "king", "knight", "pawn",
+    "queen", "rook"
+}

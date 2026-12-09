@@ -1,3 +1,5 @@
+from functools import lru_cache
+
 from .aliases import Coord
 from .errors.InternalErrors import InvalidPiece, InvalidPosError
 from .enums import Color, PieceType
@@ -103,6 +105,8 @@ class Board:
             BLACK_START_POS[PieceType.KING][-1]
             )
         self.board = self.__build_board()
+        self.roque_moves = []
+        self.en_passant_piece = None
 
     def move(self, piece_coord: Coord, dest: Coord) -> tuple[Piece | None,
                                                              Piece | None,
@@ -159,7 +163,7 @@ class Board:
                         if content.en_passant_move:
                             content.en_passant_move = None
                 self.en_passant_piece.en_passant = False
-            self.en_passant_piece = None
+                self.en_passant_piece = None
             self.roque_moves = []
             piece.pos = dest
             if piece.color == Color.WHITE:
@@ -187,6 +191,7 @@ class Board:
             self.board[dy][dx] = dest_content
         return can_move
 
+    @lru_cache(maxsize=1)
     def possible_moves(self, coord: Coord) -> list[Coord]:
         x, y = coord
         if not (0 <= x < BOARD_SIZE and 0 <= y < BOARD_SIZE):

@@ -4,8 +4,7 @@ from .errors.GameErrors import GameError
 from .errors.InternalErrors import InternalError
 from .consts import COORDS_TABLE
 from .enums import PieceType
-from time import sleep
-from subprocess import run
+from .render import GUI
 
 
 def handle_coord_input() -> Coord:
@@ -47,20 +46,20 @@ def promote(game: GameManager):
 try:
 
     game = GameManager()
-    game.debug = True
+    gui = GUI()
+    valid_moves = []
     while True:
-        run("clear")
-        print(game.board)
-        coord = handle_coord_input()
         try:
-            selected_piece = game.select_piece(coord)
-            print(game.get_valid_moves(selected_piece))
-            second_coord = handle_coord_input()
-            game.play(selected_piece, second_coord)
-            if game.can_promote:
-                promote(game)
+            gui.render(game.board.board, game.valid_moves)
+            game.handle_input(gui.scale)
+            if game.last_pos:
+                selected_piece = game.select_piece(game.last_pos)
+                valid_moves = game.get_valid_moves(selected_piece)
+            if game.last_pos and game.last_dest:
+                game.play(selected_piece, game.last_dest)
+                if game.can_promote:
+                    promote(game)
         except GameError:
-            print("Invalid")
-            sleep(2)
+            pass
 except KeyboardInterrupt:
     print("\n\033[38;2;200;50;50mBye Bye\033[0m")

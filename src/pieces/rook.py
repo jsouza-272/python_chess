@@ -1,12 +1,12 @@
 from .base import Piece
-from src.enums import Color
+from src.enums import Color, PieceType
 from src.aliases import Coord
 from src.consts import ROOK_DIRECTION
 
 
 class Rook(Piece):
     def __init__(self, color: Color, start_pos: Coord) -> None:
-        super().__init__(color, start_pos)
+        super().__init__(color, start_pos, PieceType.ROOK)
         self.first_move = True
 
     def __repr__(self) -> str:

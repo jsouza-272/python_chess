@@ -1,5 +1,5 @@
 from .base import Piece
-from src.enums import Color
+from src.enums import Color, PieceType
 from src.aliases import Coord, Moves
 from src.consts import (
     KING_DIRECTION, QUEEN_DIRECTION, KNIGHT_DIRECTION,
@@ -9,7 +9,7 @@ from src.consts import (
 
 class King(Piece):
     def __init__(self, color: Color, start_pos: Coord) -> None:
-        super().__init__(color, start_pos)
+        super().__init__(color, start_pos, PieceType.KING)
         self.in_check = False
         self.first_move = True
 

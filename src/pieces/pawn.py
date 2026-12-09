@@ -15,7 +15,7 @@ from src.consts import (
 
 class Pawn(Piece):
     def __init__(self, color: Color, start_pos: Coord) -> None:
-        super().__init__(color, start_pos)
+        super().__init__(color, start_pos, PieceType.PAWN)
         self.first_move = True
         self.en_passant = False
         self.en_passant_move = None
@@ -74,15 +74,13 @@ class Pawn(Piece):
         return moves
 
     def en_passant_check(self, dest: Coord,
-                         board: list[list[Piece | None]]) -> None:
+                         board: list[list[Piece | None]]) -> bool:
         if not self.first_move:
             self.en_passant = False
-            return False
         dx, dy = dest
         cx, cy = self.pos
         if abs(dy - cy) != 2:
             self.en_passant = False
-            return False
         if 0 <= dx - 1 < BOARD_SIZE:
             neighbor = board[dy][dx - 1]
             if isinstance(neighbor, Pawn):
@@ -91,7 +89,7 @@ class Pawn(Piece):
             neighbor = board[dy][dx + 1]
             if isinstance(neighbor, Pawn):
                 self.en_passant = True
-        return True
+        return self.en_passant
 
     def can_eat(self, piece: Piece | None,
                 pos: Coord | None = None) -> bool:
