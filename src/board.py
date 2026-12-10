@@ -183,10 +183,14 @@ class Board:
             self.board[dy][dx] = piece
             if piece.color == Color.WHITE:
                 can_move = self.white_king.verify_check(
-                    self.board, simulate=True)
+                    self.board,
+                    dest=dest if isinstance(piece, King) else None,
+                    simulate=True)
             else:
                 can_move = self.black_king.verify_check(
-                    self.board, simulate=True)
+                    self.board,
+                    dest=dest if isinstance(piece, King) else None,
+                    simulate=True)
             self.board[py][px] = piece
             self.board[dy][dx] = dest_content
         return can_move

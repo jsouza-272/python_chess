@@ -53,7 +53,8 @@ class King(Piece):
                     return False
                 else:
                     break
-        self.in_check = False
+        if not simulate:
+            self.in_check = False
         return True
 
     def can_move(self, dest: Coord, board: list[list[Piece | None]]) -> bool:
@@ -89,7 +90,7 @@ class King(Piece):
         diff_y = py - cy
         if max(abs(diff_x), abs(diff_y)) == 1:
             return True
-        elif self.first_move and abs(diff_x) == 2:
+        elif self.first_move and abs(diff_x) == 2 and abs(diff_y) == 0:
             return True
         return False
 

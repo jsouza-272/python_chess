@@ -30,7 +30,6 @@ class GUI:
         self.win_x, self.win_y = DEFAULT_DISPLAY_SIZE
         self.win_x *= self.scale
         self.win_y *= self.scale
-        print(self.win_x, self.win_y)
         self.screen = pygame.display.set_mode(
             (self.win_x, self.win_y),
             pygame.NOFRAME

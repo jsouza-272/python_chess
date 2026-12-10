@@ -67,7 +67,7 @@ class Pawn(Piece):
         nx, ny = cx + dx, cy + dy
         if self.can_move((nx, ny), board):
             moves.append((nx, ny))
-        if self.first_move:
+        if self.first_move and (nx, ny) in moves:
             nx, ny = nx + dx, ny + dy
             if self.can_move((nx, ny), board):
                 moves.append((nx, ny))
@@ -81,13 +81,13 @@ class Pawn(Piece):
         cx, cy = self.pos
         if abs(dy - cy) != 2:
             self.en_passant = False
-        if 0 <= dx - 1 < BOARD_SIZE:
+        elif 0 <= dx - 1 < BOARD_SIZE:
             neighbor = board[dy][dx - 1]
-            if isinstance(neighbor, Pawn):
+            if isinstance(neighbor, Pawn) and neighbor.color != self.color:
                 self.en_passant = True
-        if 0 <= dx + 1 < BOARD_SIZE:
+        elif 0 <= dx + 1 < BOARD_SIZE:
             neighbor = board[dy][dx + 1]
-            if isinstance(neighbor, Pawn):
+            if isinstance(neighbor, Pawn) and neighbor.color != self.color:
                 self.en_passant = True
         return self.en_passant
 

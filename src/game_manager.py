@@ -10,7 +10,7 @@ from .errors.GameErrors import (
     InvalidPieceError, InvalidMovementError
 )
 from .consts import (
-    TILE_SIZE, OFFSET,
+    BOARD_SIZE, TILE_SIZE, OFFSET,
 )
 
 
@@ -106,8 +106,11 @@ class GameManager:
             mouse_x, mouse_y = event.pos
             x = (mouse_x - (OFFSET * scale)) // (TILE_SIZE * scale)
             y = (mouse_y - (OFFSET * scale)) // (TILE_SIZE * scale)
-            if self.last_pos and (x, y) != self.last_pos:
-                content = self.board[(x, y)]
+            if not (0 <= x < BOARD_SIZE and 0 <= y < BOARD_SIZE):
+                return
+            content = self.board[(x, y)]
+            if ((self.last_pos and (x, y) != self.last_pos)
+                    or not self.last_pos):
                 if isinstance(content, Piece):
                     if (
                         (self.white_turn and content.color == Color.WHITE)
@@ -115,11 +118,8 @@ class GameManager:
                         (self.black_turn and content.color == Color.BLACK)
                        ):
                         self.last_pos = (x, y)
-                    elif self.black_turn and content.color == Color.BLACK:
-                        self.last_pos = (x, y)
-            elif not self.last_pos:
-                self.last_pos = (x, y)
-            if not self.last_dest and (x, y) != self.last_pos:
+            if (not self.last_dest and (x, y) != self.last_pos
+                    and self.last_pos):
                 self.last_dest = (x, y)
 
     def handle_keyboard_input(self, event: pygame.event.Event) -> None:
