@@ -1,17 +1,18 @@
 import sys
 import time
 import pygame
+from pathlib import Path
 from src.aliases import Moves
 from src.enums import Color, PieceType
 from .load_images import load_image
-from src.pieces import Piece
+from src.pieces import Piece, King
 from src.errors.LoadFileError import LoadFileError
 from src.errors.InternalErrors import InternalError
 from src.consts import (
     DIAMOND_PATH, TILE_SIZE, DEFAULT_DISPLAY_SIZE, DESKTOP_SIZE_4K,
     OFFSET, BLACK_PATH, WHITE_PATH, TABLE_PATH, KING_DIR,
     PAWN_DIR, ROOK_DIR, QUEEN_DIR, BISHOP_DIR, KNIGHT_DIR,
-    ASSETS_DIR
+    ASSETS_DIR, WARNING_TILE_PATH
 )
 
 
@@ -24,9 +25,6 @@ class GUI:
                 self.scale = 2
         except IndexError:
             raise InternalError()
-        self.pieces_images = self.__load_pieces_images()
-        self.table_image = self.__load_table_image()
-        self.diamond_image = self.__load_diamond_image()
         self.win_x, self.win_y = DEFAULT_DISPLAY_SIZE
         self.win_x *= self.scale
         self.win_y *= self.scale
@@ -34,16 +32,14 @@ class GUI:
             (self.win_x, self.win_y),
             pygame.NOFRAME
             )
+        self.pieces_images = self.__load_pieces_images()
+        self.table_image = self.__load_image(ASSETS_DIR / TABLE_PATH)
+        self.diamond_image = self.__load_image(ASSETS_DIR / DIAMOND_PATH)
+        self.warning_tile = self.__load_image(ASSETS_DIR / WARNING_TILE_PATH)
 
-    def __load_diamond_image(self) -> pygame.Surface:
+    def __load_image(self, file_path: Path) -> pygame.Surface:
         try:
-            return load_image(ASSETS_DIR / DIAMOND_PATH, self.scale)
-        except LoadFileError as error:
-            self.__error(error)
-
-    def __load_table_image(self) -> pygame.Surface:
-        try:
-            return load_image(ASSETS_DIR / TABLE_PATH, self.scale)
+            return load_image(file_path, self.scale)
         except LoadFileError as error:
             self.__error(error)
 
@@ -104,6 +100,7 @@ class GUI:
             self.__error(error)
 
     def __error(self, error: LoadFileError) -> None:
+        pygame.display.quit()
         screen = pygame.display.set_mode((300, 100))
         font = pygame.font.SysFont(None, 20)
         text1 = font.render(f"Load assets error {error.error},",
@@ -129,17 +126,22 @@ class GUI:
         self.screen.blit(self.table_image, (OFFSET * self.scale,
                                             OFFSET * self.scale))
         for y, line in enumerate(board):
+            pos_y = (y * TILE_SIZE + OFFSET) * self.scale
             for x, content in enumerate(line):
+                pos_x = (x * TILE_SIZE + OFFSET) * self.scale
+                if isinstance(content, King) and content.in_check:
+                    self.screen.blit(
+                        self.warning_tile,
+                        (pos_x, pos_y)
+                    )
                 if content:
                     self.screen.blit(
                         self.pieces_images[content.type][content.color],
-                        ((x * TILE_SIZE + OFFSET) * self.scale,
-                         (y * TILE_SIZE + OFFSET) * self.scale)
+                        (pos_x, pos_y)
                     )
                 if (x, y) in valid_moves:
                     self.screen.blit(
                         self.diamond_image,
-                        ((x * TILE_SIZE + OFFSET) * self.scale,
-                         (y * TILE_SIZE + OFFSET) * self.scale)
+                        (pos_x, pos_y)
                     )
         pygame.display.flip()

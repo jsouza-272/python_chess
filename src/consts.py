@@ -68,6 +68,7 @@ TABLE_PATH = Path("table.svg")
 DIAMOND_PATH = Path("diamond.svg")
 WHITE_PATH = Path("WHITE.svg")
 BLACK_PATH = Path("BLACK.svg")
+WARNING_TILE_PATH = Path("warning_tile.svg")
 PIECES_DIRS = {
     "bishop", "king", "knight", "pawn",
     "queen", "rook"

@@ -166,10 +166,8 @@ class Board:
                 self.en_passant_piece = None
             self.roque_moves = []
             piece.pos = dest
-            if piece.color == Color.WHITE:
-                self.black_king.verify_check(self.board)
-            else:
-                self.white_king.verify_check(self.board)
+            self.white_king.verify_check(self.board)
+            self.black_king.verify_check(self.board)
         return (piece, dest_content, en_passant_content)
 
     def __can_move(self, piece_coord: Coord, dest: Coord) -> bool:
